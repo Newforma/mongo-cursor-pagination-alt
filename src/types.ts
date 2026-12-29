@@ -1,5 +1,4 @@
-import { ObjectId } from "bson";
-import { SortDirection } from "mongodb";
+import { ObjectId, SortDirection } from "mongodb";
 
 export interface BaseDocument {
     _id: ObjectId;

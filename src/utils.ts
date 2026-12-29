@@ -1,8 +1,12 @@
 import * as base64Url from "base64-url";
-import { EJSON } from "bson";
 import { mapValues, get } from "lodash";
 import { BaseDocument, CursorObject, Query, Sort } from "./types";
-import { SortDirection } from "mongodb";
+import { BSON, SortDirection } from "mongodb";
+
+const { EJSON } = BSON;
+
+const isDescending = (direction: SortDirection): boolean =>
+    direction === -1 || direction === "desc" || direction === "descending";
 
 export const buildCursor = <TDocument extends BaseDocument>(document: TDocument, sort: Sort): CursorObject =>
     Object.keys(sort).reduce((acc, key) => {
@@ -51,7 +55,7 @@ export const buildQueryFromCursor = <T>(sort: Sort, cursor: CursorObject): Query
             // Last item in the clause uses an inequality operator
             if (key === outerKey) {
                 const sortOrder = sort[key] ?? 1;
-                const operator = sortOrder < 0 ? "$lt" : "$gt";
+                const operator = isDescending(sortOrder) ? "$lt" : "$gt";
                 reducingClause[key] = { [operator]: value };
                 return reducingClause;
             }
