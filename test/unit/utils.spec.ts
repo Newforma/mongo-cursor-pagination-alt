@@ -1,5 +1,4 @@
 import { expect } from "@jest/globals";
-import { ObjectId } from "bson";
 import {
     buildCursor,
     buildQueryFromCursor,
@@ -7,7 +6,7 @@ import {
     encodeCursor,
     normalizeDirectionParams,
 } from "../../src/utils";
-import { Sort } from "mongodb";
+import { ObjectId, Sort } from "mongodb";
 
 describe("buildCursor", () => {
     it("preserves same order of keys as in `sort`", () => {
@@ -85,6 +84,22 @@ describe("buildQueryFromCursor", () => {
                 { createdAt: { $eq: "2020-03-22" }, color: { $lt: "blue" } },
                 { createdAt: { $eq: "2020-03-22" }, color: { $eq: "blue" }, _id: { $gt: 4 } }, // prettier-ignore
             ],
+        });
+    });
+
+    it("treats string sort directions the same as their numeric equivalents", () => {
+        const sort: Sort = {
+            createdAt: "asc",
+            color: "descending",
+        };
+
+        const cursor = {
+            createdAt: "2020-03-22",
+            color: "blue",
+        };
+
+        expect(buildQueryFromCursor(sort, cursor)).toEqual({
+            $or: [{ createdAt: { $gt: "2020-03-22" } }, { createdAt: { $eq: "2020-03-22" }, color: { $lt: "blue" } }],
         });
     });
 });
