@@ -4,7 +4,7 @@
 def config = [:]
 config.serviceName = 'mongo-cursor-pagination-alt'
 config.slackChannel = '#waldo-build'
-config.languageVersion = 'node-12'
+config.languageVersion = 'node-20'
 config.infrastructure = 'npm'
 
 npmPkg(config)
